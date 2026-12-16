@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-chao
+  labels:
+    app: ms-chao
+    app.kubernetes.io/part-of: proyecto-final
+spec:
+  selector:
+    matchLabels:
+      app: ms-chao
+  template:
+    metadata:
+      labels:
+        app: ms-chao
+        app.kubernetes.io/part-of: proyecto-final
+    spec:
+      containers:
+        - name: ms-chao
+          image: docker.io/edisonpaul4/ms-chao:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: ms-chao-config
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /live
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
